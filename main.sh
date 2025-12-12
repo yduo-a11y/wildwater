@@ -1,7 +1,7 @@
 #!/bin/bash
 START_MS=$(date +%s%3N)  # initialise le compteur
 
-if [ $# -ne 3 ]; then
+if [ $# -ne 3 ]; then # vérifie que le nombre d'argument est valide
     echo "Erreur : il faut exactement 3 arguments."
     END_MS=$(date +%s%3N)
     DURATION=$((END_MS - START_MS))
@@ -9,14 +9,21 @@ if [ $# -ne 3 ]; then
 
     exit 1
 fi
-if [ ! -f "$1" ]; then
+if [ ! -f "$1" ]; then #vérifie que le fichier existe
     echo "Erreur : fichier introuvable $1 fichier introuvable"
     END_MS=$(date +%s%3N)
     DURATION=$((END_MS - START_MS))
     echo "Le programme a mis ${DURATION} ms."
     exit 5
 fi
-if [ "$2" != "leaks" ] && [ "$2" != "histo" ]
+if ! awk -F';' 'NF != 5 { exit 1 }' "$FILE"; then #vérifie que le fichier a le bon format
+    echo "Erreur : le format du fichier n'est pas correct "
+    END_MS=$(date +%s%3N)
+    DURATION=$((END_MS - START_MS))
+    echo "Le programme a mis ${DURATION} ms."
+    exit 4
+fi
+if [ "$2" != "leaks" ] && [ "$2" != "histo" ] # vérifie que le deuxième argument est valide
 then
     echo "Erreur : le deuxième argument doit être 'leaks' ou 'histo'."
     END_MS=$(date +%s%3N)
@@ -27,7 +34,7 @@ fi
 # cas si $1=histo
 if [ "$2" = "histo" ] 
 then
-	if [ $3 != "max" ] && [ "$3" != "src" ] && [ "$3" != "real" ]; then
+	if [ $3 != "max" ] && [ "$3" != "src" ] && [ "$3" != "real" ]; then # vérifie que le troisième argument est valide
 		echo "Erreur : votre troisieme argument est invalide"
 		END_MS=$(date +%s%3N)
     		DURATION=$((END_MS - START_MS))
@@ -48,8 +55,8 @@ then
 		rm vol_max.tmp
 		tail -n +2 "vol_max.dat" | sort -t";" -k2,2nr | head -n 10 > vol_max_max.dat
 		tail -n +2 "vol_max.dat" | sort -t";" -k2,2nr | tail -n 50 > vol_max_min.dat		
-		bash histo_max_max.sh vol_max_max.dat
-		bash histo_max_min.sh vol_max_min.dat
+		bash histogrammes/histo_max_max.sh vol_max_max.dat
+		bash histogrammes/histo_max_min.sh vol_max_min.dat
 		rm vol_max_max.dat
 		rm vol_max_min.dat
 		END_MS=$(date +%s%3N)
@@ -70,8 +77,8 @@ then
  		rm vol_captation.tmp
 		tail -n +2 "vol_captation.dat" | sort -t";" -k2,2nr | head -n 10 > vol_src_max.dat
 		tail -n +2 "vol_captation.dat" | sort -t";" -k2,2nr | tail -n 50 > vol_src_min.dat
-		bash histo_src_max.sh vol_src_max.dat
-		bash histo_src_min.sh vol_src_min.dat
+		bash histogrammes/histo_src_max.sh vol_src_max.dat
+		bash histogrammes/histo_src_min.sh vol_src_min.dat
 		rm vol_src_max.dat
 		rm vol_src_min.dat
 		END_MS=$(date +%s%3N)
@@ -80,7 +87,7 @@ then
 	#cas histo real
 	elif [ $3 = "real" ]
 	then
-		awk -F';' '$1=="-" && $2!="-" && $3!="-" && $4!="-" && $5!="-" {print $3, $4, $5}' $1 | sort -t";" -k1 > vol_real.dat
+		awk -F';' '$1=="-" && $2!="-" && $3!="-" && $4!="-" && $5!="-" {print $3, $4, $5}' $1 > vol_real.dat
 		/
 		
 		/
@@ -90,8 +97,8 @@ then
  		rm vol_real.tmp
  		tail -n +2 "vol_real.dat" | sort -t";" -k2,2nr | head -n 10 > vol_real_max.dat
 		tail -n +2 "vol_real.dat" | sort -t";" -k2,2nr | tail -n 50 > vol_real_min.dat
-		bash histo_real_max.sh vol_real_max.dat
-		bash histo_real_min.sh vol_real_min.dat
+		bash histogrammes/histo_real_max.sh vol_real_max.dat
+		bash histogrammes/histo_real_min.sh vol_real_min.dat
 		rm vol_real_max.dat
 		rm vol_real_min.dat		
 		END_MS=$(date +%s%3N)
@@ -100,14 +107,16 @@ then
 	fi	
 # cas si $2=leaks
 else
-	a="$3"
-	awk -F';' '$1=="-" && $2!="-" && $3=="-" && $4!="-" && $5=="-" {print $2}' $1 | sort -t" " -k1 -r > verif_exixistence_usine.dat
-	if awk -F'\t' -v id="$A" '$1==id {found=1} END {exit !found}' verif_exixistence_usine.dat; then #vérification de l'existence de l'identifiant de l'usine
-		awk -F';' '$1=="-" && $2!="-" && $3!="-" && $4!="-" && $5!="-" {print $3, $4, $5}' $1 | sed 's/.*#//' | sort -t" " -k1 > vol_reel_usine
-		awk -F';' '!(($1=="-" && $2!="-" && $3!="-" && $4!="-" && $5!="-" ) || ($1=="-" && $2!="-" && $3=="-" && $4!="-" && $5=="-"))' c-wildwater_v0.dat > reste.tmp
-		awk -F';' '$1=="-" && $2!="-" && $3!="-" && $4="-" && $5!="-" {OFS=" "; print $2, $3, $5}' reste.tmp > jonction.tmp
+	awk -F';' '$1=="-" && $2!="-" && $3=="-" && $4!="-" && $5=="-" {print $2}' $1 > verif_existence_usine.dat
+	if awk -F'\t' -v id="$3" '$1==id {found=1} END {exit !found}' verif_existence_usine.dat; then #vérification de l'existence de l'identifiant de l'usine
+		rm verif_existence_usine.dat
+		awk -F';' -v id="$3" '$1=="-" && $2!="-" && $3==id && $4!="-" && $5!="-" { print $4, $5 }' "$1" > sources_usine_leaks.dat # création du fichier contenant les sources de l'usine souhaiter
+		awk -F';' -v id="$3" '$1=="-" && $2==id && $3!="-" && $4=="-" && $5!="-" { print $3, $5 }' "$1" > stockages_leaks.dat # création du fichier contenant les stockages de l'usine souhaiter
+		awk -F';' -v id="$3" '$1==id && $2!="-" && $3!="-" && $4=="-" && $5!="-" { print $2, $3, $5 }' "$1" > jonctions_leak.dat # création du fichier contenant les jonctions de l'usine souhaiter
+		
 	else
-		echo "$a;-1" >> leaks.dat
+		rm verif_existence_usine.dat
+		echo "$3;-1" >> leaks.dat
 		END_MS=$(date +%s%3N)
     		DURATION=$((END_MS - START_MS))
     		echo "Le programme a mis ${DURATION} ms."
