@@ -135,27 +135,33 @@ void afficherSource(AVLsource *a) {
 typedef struct AVLusine AVLusine; // prototype pour AVLusine pour l'utilisation dans les fonction suivante
 void ajouterSourceUsine(AVLusine *arbreUsine, Source *s); // prototype de la fonction pour l'utiliser dans les fonction suivante
 
-
 AVLsource* lireFichierSources(const char *nomfichier, AVLsource *arbre, AVLusine *arbreUsine) {
     FILE *f = fopen(nomfichier, "r");
     if (!f) {
-        perror("Erreur ouverture fichier");
+        perror("Erreur ouverture fichier sources");
         return arbre;
     }
 
-    char idsource[20], idusine[20]; // identifiants des sources et des usines
-    float fuite;
-    int volume;
+    char ligne[150];
 
-    while (fscanf(f, "%s %s %d %f", idsource, idusine, &volume, &fuite) == 4) { // tant que la lecture est correcte on lit les données
-        Source *s = malloc(sizeof(Source)); 
-        s->id_source = strdup(idsource);   // copie dynamique de l'identifiant source
-        s->id_usine = strdup(idusine);     // copie dynamique de l'identifiant usine
-        s->fuite = fuite;
-        s->source_capte = volume;
+    while (fgets(ligne, sizeof(ligne), f)) {
+        char idsource[50];
+        char idusine[50];
+        int volume;
+        float fuite;
 
-        arbre = insererSource(arbre, s); // insertion de la source dans l'AVL des sources
-        ajouterSourceUsine(arbreUsine, s); // ajout de la source à l'usine correspondante dans l'AVL des usines
+        if (sscanf(ligne, "%49[^;];%d;%f",
+                    idusine, &volume, &fuite) == 3) {
+
+            Source *s = malloc(sizeof(Source));
+            s->id_source = strdup(idsource);
+            s->id_usine = strdup(idusine);
+            s->source_capte = volume;
+            s->fuite = fuite;
+
+            arbre = insererSource(arbre, s);
+            ajouterSourceUsine(arbreUsine, s);
+        }
     }
 
     fclose(f);
@@ -229,13 +235,23 @@ Usine* lireFichierUsine(const char *nomfichier, AVLusine *arbre) {
     char idusine[20]; // identifiant de l'usine
     int volume;
 
-    while (fscanf(f, "%s %d", idusine, &volume) == 2) {
-        Usine* u = malloc(sizeof(Usine));
-        u->id_usine = strdup(idusine); // copie dynamique de l'identifiant
-        u->capacite_max = volume;
-        arbre = insererUsine(arbre, u); // insertion de l'usine dans l'AVL des usines
-    }
+    char ligne[100];
 
+    while (fgets(ligne, sizeof(ligne), f)) {
+        char idusine[50];
+        int volume;
+    
+        if (sscanf(ligne, "%49[^;];%d", idusine, &volume) == 2) {
+            Usine* u = malloc(sizeof(Usine));
+            u->id_usine = strdup(idusine);
+            u->capacite_max = volume;
+            u->src_total = 0;
+            u->real_total = 0;
+    
+            arbre = insererUsine(arbre, u);
+        }
+    }
+    
     fclose(f);
     return arbre;
 }
@@ -259,6 +275,7 @@ AVLusine* rechercherUsine(AVLusine *a, const char *id_usine) {
 }
 
 float calculerVolumeReel(Source *s) {
+    s->fuite=fuite*100.0; // conversion de la fuite en pourcentage
     return s->source_capte * (1 - s->fuite / 100.0); // calcul du volume réellement traité en tenant compte de la fuite calcul avec pourcentage
 }
 
@@ -274,8 +291,16 @@ void afficherVolumeReel(AVLusine *a) {
     if (a != NULL) {
         afficherVolumeReel(a->fg);
         // Affichage des informations de l'usine
-        printf("Usine ID: %s, Volume réellement traité: %.2f million de m3 (volume fourni par les sources: %d)\n", a->u->id_usine, a->u->real_total, a->u->src_total);
+        printf("Usine ID: %s, Volume réellement traité: %.2f million de m3 \n", a->u->id_usine, a->u->real_total);
         afficherVolumeReel(a->fd);// appel récursif pour les sous-arbres gauche et droit
+    }
+}
+
+void afficherSRC(AVLusine *a) {
+    if (a != NULL) {
+        afficherSRC(a->fg);
+        printf("Usine ID: %s, Volume total capté par les sources: %d million de m3\n", a->u->id_usine, a->u->src_total);
+        afficherSRC(a->fd);
     }
 }
 
@@ -286,16 +311,17 @@ int main() {
     Usinetraitementmax = lireFichierUsine("usine.txt", Usinetraitementmax);// lecture des usines depuis le fichier pour construire l'AVL des usines
     arbreSources = lireFichierSources("source.txt", arbreSources, Usinetraitementmax);// lecture des sources depuis le fichier pour construire l'AVL des sources et mettre à jour les usines
 
-    printf("\nListe des usines dans l'AVL:\n");
-    afficherUsines(Usinetraitementmax);// affichage des usines dans l'AVL
-    printf("\nListe des sources dans l'AVL:\n");
-    afficherSource(arbreSources); //affichage des sources dans l'AVL
-    totalCapte(arbreSources);// calcul du volume total capté par les sources
-    printf("\nVolume total capté par les sources: %d million de m3\n", totalCapte(arbreSources));
+    //printf("\nVolume total capté par les sources:(SRC) %d million de m3\n", totalCapte(arbreSources));
+    printf("\nvolume total capté par chaque usine:(SRC)\n");
+    afficherSRC(Usinetraitementmax);// affichage du volume total capté par chaque usine
 
-    printf("\nvolume reellement traité par chaque usine:\n");
+    printf("\nListe des usines dans l'AVL:(MAX)\n");
+    afficherUsines(Usinetraitementmax);// affichage des usines dans l'AVL
+    //printf("\nListe des sources dans l'AVL:\n");
+    //afficherSource(arbreSources); //affichage des sources dans l'AVL
+    //totalCapte(arbreSources);// calcul du volume total capté par les sources
+    printf("\nvolume reellement traité par chaque usine:(REAL)\n");
     afficherVolumeReel(Usinetraitementmax);// affichage du volume réellement traité par chaque usine en prenant en compte les fuites
 
     return 0;
 }
-
