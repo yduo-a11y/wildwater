@@ -182,7 +182,7 @@ void afficherSRC(AVLusine *a) {
         return ;
     }
     afficherSRC(a->fg);
-    printf("Usine ID: %s, Volume total capté par les sources: %d million de m3\n", a->u->id_usine, a->u->src_total);
+    printf("%s;%d\n", a->u->id_usine, a->u->src_total);
     afficherSRC(a->fd);
 }
 
@@ -191,7 +191,7 @@ void afficherMAX(AVLusine *a) {
         return ;
     }
     afficherMAX(a->fg);
-    printf("Usine ID: %s, Capacité max: %d\n", a->u->id_usine, a->u->capacite_max);
+    printf("%s;%d\n", a->u->id_usine, a->u->capacite_max);
     afficherMAX(a->fd);
 }
 
@@ -200,24 +200,41 @@ void afficherREAL(AVLusine *a) {
         return;
     }
     afficherREAL(a->fg);
-    printf("Usine ID: %s, Volume réellement traité: %.2f million de m3\n", a->u->id_usine, a->u->real_total);
+    printf("%s;%.2f\n", a->u->id_usine, a->u->real_total);
     afficherREAL(a->fd);
 }
 
-int main() {
+int main(int arc, char *argv[]) {
+    if (arc != 2) {
+        fprintf(stderr, "Usage: %s <1|2|3>\n", argv[0]);
+        fprintf(stderr, "1: SRC, 2: MAX, 3: REAL\n");
+        return EXIT_FAILURE;
+    }
+    int choix = atoi(argv[1]);
     AVLusine *Usinetraitementmax = NULL;
 
     Usinetraitementmax = lireFichierUsine("usine.txt", Usinetraitementmax);
     Usinetraitementmax = lireFichierSources("source.txt", Usinetraitementmax);
 
-    printf("\nvolume total capté par chaque usine:(SRC)\n");
-    afficherSRC(Usinetraitementmax);
-
-    printf("\nListe des usines dans l'AVL:(MAX)\n");
-    afficherMAX(Usinetraitementmax);
-
-    printf("\nvolume reellement traité par chaque usine:(REAL)\n");
-    afficherREAL(Usinetraitementmax);
-
+    switch (choix) {
+        case 1:
+            printf("identifiant; source volume(M.m3/year):(SRC)\n");
+            afficherSRC(Usinetraitementmax);
+            break;
+    
+        case 2:
+            printf("identifiant; max volume(M.m3/year):(MAX)\n");
+            afficherMAX(Usinetraitementmax);
+            break;
+    
+        case 3:
+            printf("identifiant; real volume(M.m3/year):(REAL)\n");
+            afficherREAL(Usinetraitementmax);
+            break;
+    
+        default:
+            fprintf(stderr, "Choix invalide. Utilisez 1, 2 ou 3.\n");
+            return EXIT_FAILURE;
+    }
     return 0;
 }
