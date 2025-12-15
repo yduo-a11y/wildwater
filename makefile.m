@@ -1,21 +1,33 @@
-CC=gcc
-CFLAGS=-Wall -Wextra -std=c11
-
-OBJ=main.o usine.o avl.o
-
 all: projet
 
-projet: $(OBJ)
-	$(CC) $(CFLAGS) -o projet $(OBJ)
+main.o: main.c projet.h
+	gcc -c main.c -o main.o
 
-main.o: main.c usine.h
-	$(CC) $(CFLAGS) -c main.c
+avl.o: avl.c projet.h
+	gcc -c avl.c -o avl.o
 
-usine.o: usine.c usine.h avl.h
-	$(CC) $(CFLAGS) -c usine.c
+usine.o: usine.c projet.h
+	gcc -c usine.c -o usine.o
 
-avl.o: avl.c avl.h usine.h
-	$(CC) $(CFLAGS) -c avl.c
+projet-eau.o: projet-eau.c projet.h
+	gcc -c projet-eau.c -o projet-eau.o
 
+projet: main.o avl.o usine.o projet-eau.o 
+	gcc main.o avl.o usine.o projet-eau.o 
+	
 clean:
-	rm -f *.o projet
+	rm -f *.o
+	rm -f projet
+
+
+
+
+
+
+
+
+
+
+
+
+
