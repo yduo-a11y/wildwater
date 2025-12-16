@@ -29,11 +29,18 @@ int main(int argc, char **argv){
     if (sscanf(ligne, "%24[^;];%24[^;];%f",id_amont, id_jonction, &fuite) != 3) {
       return 5;  // ligne mal formée
     }
-    Reseaux* nvjonction=creation_chainon_stockage(fuite,id_jonction);//création du nouveau chainon
+    Reseaux* nvjonction=creation_chainon(fuite);//création du nouveau chainon
     Avl* avljonction=creer_noeud_avl(id_jonction,nvjonction);//création du nouveau noeud pour l'avl
-    avlusine=insererAvl(avlusine,avljonction);// on insère le nouveau noeud dans l'arbre existend
-    Reseaux* chainon_amont=recherche_avl(avlusine,id_amont);//on retrouve le chainon qui est en aval de notre jonction
+    avlusine=insererAvl(avlusine,avljonction,&hauteur);// on insère le nouveau noeud dans l'arbre existend
+    Reseaux* chainon_amont=recherche_amont_avl(avlusine,id_amont);//on retrouve le chainon qui est en aval de notre jonction
     insertion_chainon(chainon_amont,nvjonction);
-    
-    
   }  
+  
+  fclose(f2);      
+
+  leak_total+=calcul_leak_usine(usine->aval);
+  leak_total=leak_total/1000
+  printf("%s;%f",argv[1],leak_total);
+  free_Avl_et_chainon(avlusine);
+  return 0;
+}

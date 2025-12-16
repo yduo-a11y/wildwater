@@ -3,7 +3,6 @@
 #include <string.h>
 
 typedef struct reseaux{
-char id[25];
 float pfuite;
 float volume_reel;
 int nbnoeux;
