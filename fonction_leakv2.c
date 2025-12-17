@@ -44,8 +44,7 @@ Avl* creer_noeud_avl(const char* id, Reseaux* r) {
 }
 
 
-Avl* equilibrerAVL(Avl* a)
-{
+Avl* equilibrerAVL(Avl* a){
     if (a->h >= 2){
         if (a->fd->h >= 0){
             return rotationGauche(a); 
@@ -65,8 +64,7 @@ Avl* equilibrerAVL(Avl* a)
     return a; 
 }
 
-Avl* rotationGauche(Avl* a)
-{
+Avl* rotationGauche(Avl* a){
     Avl* pivot = a->fd; 
     int eq_a = a->h, eq_p = pivot->h;
     a->fd = pivot->fg; 
@@ -76,8 +74,7 @@ Avl* rotationGauche(Avl* a)
     return pivot; 
 }
 
-Avl* rotationDroite(Avl* a)
-{
+Avl* rotationDroite(Avl* a){
     Avl* pivot = a->fg; 
     int eq_a = a->h, eq_p = pivot->h;
     a->fg = pivot->fd; 
@@ -88,13 +85,11 @@ Avl* rotationDroite(Avl* a)
     return pivot;
 }
 
-int min(int a, int b)
-{
+int min(int a, int b){
     return (a < b) ? a : b;
 }
 
-int max(int a, int b)
-{
+int max(int a, int b){
     return (a > b) ? a : b;
 }
 
@@ -150,8 +145,7 @@ Avl* insererAvl(Avl* a, Avl* nouveau, int *hauteur){
 }
 
 
-Reseaux* recherche_amont_avl(Avl* a, const char* id)
-{
+Reseaux* recherche_amont_avl(Avl* a, const char* id){
     if (a == NULL){ 
         return NULL;
     }
@@ -183,7 +177,7 @@ void insertion_chainon(Reseaux* chainon_amont,Reseaux* nvjonction){
   }
 }
 
-void free_Avl_et_chainon(Avl* a) {
+void free_Avl_et_chainon(Avl* a){
     if (a == NULL) return;
     free_Avl_et_chainon(a->fg);
     free_Avl_et_chainon(a->fd);
@@ -192,28 +186,7 @@ void free_Avl_et_chainon(Avl* a) {
     free(a);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-float calcul_leak_usine(Reseaux* a){//calcul l ensemble des fuites après l'usine
+float calcul_leak_usine(Reseaux* a){//calcul l'ensemble des fuites après l'usine
   if(a==NULL){
     return 0;
   } 
