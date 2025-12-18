@@ -1,6 +1,10 @@
 #ifndef PROJET_H
 #define PROJET_H
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
 typedef struct usine {
     char *id_usine;
     float capacite_max;
