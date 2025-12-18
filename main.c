@@ -1,11 +1,11 @@
-#include <stdio.h>
-#include "usine.h"
+
+#include "projet.h"
 
 int main(int arc, char *argv[]) {
     if (arc != 2) {
         fprintf(stderr, "Usage: %s <1|2|3>\n", argv[0]);
         fprintf(stderr, "1: SRC, 2: MAX, 3: REAL\n");
-        return EXIT_FAILURE;
+        	exit(1);
     }
     int choix = atoi(argv[1]);
     AVLusine *racine = NULL;
