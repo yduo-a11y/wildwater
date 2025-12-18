@@ -56,11 +56,11 @@ AVLusine* lireFichierUsine(const char *nom, AVLusine *arbre) {
     int volume;
 
     while (fgets(ligne, sizeof(ligne), f)) {
-        if (sscanf(ligne, "%49[^;];%d", idusine, &volume) == 2) {
+        if (sscanf(ligne, "%49[^;];%f", idusine, &volume) == 2) {
 
             Usine *u = malloc(sizeof(Usine));
             u->id_usine = strdup(idusine);
-            u->capacite_max = volume;
+            u->capacite_max = volume/1000;
             u->src_total = 0;
             u->real_total = 0;
 
@@ -72,7 +72,7 @@ AVLusine* lireFichierUsine(const char *nom, AVLusine *arbre) {
 }
 
 float calculerVolumeReel(int capte, float fuite) {
-    return capte * (1 - fuite / 100.0);
+    return capte=(capte * (1 - fuite/100))/1000;
 }
 
 AVLusine* lireFichierSources(const char *nom, AVLusine *arbreUsine) {
@@ -87,7 +87,7 @@ AVLusine* lireFichierSources(const char *nom, AVLusine *arbreUsine) {
     float fuite;
 
     while (fgets(ligne, sizeof(ligne), f)) {
-        if (sscanf(ligne, "%49[^;];%d;%f", idusine, &capte, &fuite) == 3) {
+        if (sscanf(ligne, "%49[^;];%f;%f", idusine, &capte, &fuite) == 3) {
             AVLusine *u = rechercherUsine(arbreUsine, idusine);
             if (u) {
                 u->u->src_total += capte;

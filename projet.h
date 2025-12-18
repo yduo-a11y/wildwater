@@ -3,8 +3,8 @@
 
 typedef struct usine {
     char *id_usine;
-    int capacite_max;
-    int src_total;
+    float capacite_max;
+    float src_total;
     float real_total;
 } Usine;
 
