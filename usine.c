@@ -71,7 +71,7 @@ AVLusine* lireFichierUsine(const char *nom, AVLusine *arbre) {
     return arbre;
 }
 
-float calculerVolumeReel(int capte, float fuite) {
+float calculerVolumeReel(float capte, float fuite) {
     return capte=(capte * (1 - fuite/100))/1000;
 }
 
