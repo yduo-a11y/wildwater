@@ -1,5 +1,7 @@
-
-#include "projet.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "avl.h"
 
 AVLusine* rotationDroiteUsine(AVLusine *a) {
     AVLusine *pivot = a->fg;

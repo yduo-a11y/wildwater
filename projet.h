@@ -25,7 +25,7 @@ AVLusine* rechercherUsine(AVLusine *a, const char *id);
 AVLusine* lireFichierUsine(const char *nom, AVLusine *arbre);
 AVLusine* lireFichierSources(const char *nom, AVLusine *arbreUsine);
 
-float calculerVolumeReel(int capte, float fuite);
+float calculerVolumeReel(float capte, float fuite);
 
 void afficherSRC(AVLusine *a);
 void afficherMAX(AVLusine *a);
