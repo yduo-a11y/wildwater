@@ -104,7 +104,7 @@ void afficherSRC(AVLusine *a) {
         return ;
     }
     afficherSRC(a->fg);
-    printf("%s, %d\n", a->u->id_usine, a->u->src_total);
+    printf("%s;%.4f\n", a->u->id_usine, a->u->src_total);
     afficherSRC(a->fd);
 }
 
@@ -113,7 +113,7 @@ void afficherMAX(AVLusine *a) {
         return ;
     }
     afficherMAX(a->fg);
-    printf("%s,%d\n", a->u->id_usine, a->u->capacite_max);
+    printf("%s;%.4f\n", a->u->id_usine, a->u->capacite_max);
     afficherMAX(a->fd);
 }
 
@@ -122,7 +122,7 @@ void afficherREAL(AVLusine *a) {
         return;
     }
     afficherREAL(a->fg);
-    printf("%s,%.2f million de m3\n", a->u->id_usine, a->u->real_total);
+    printf("%s;%.4f\n", a->u->id_usine, a->u->real_total);
     afficherREAL(a->fd);
 }
 
