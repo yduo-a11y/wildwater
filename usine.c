@@ -1,8 +1,5 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include "avl.h"
-#include "usine.h"
+
+#include "projet.h"
 
 AVLusine* insererUsine(AVLusine *a, Usine *u) {
     if (a == NULL) {
