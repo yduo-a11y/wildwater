@@ -17,15 +17,19 @@ AVLusine* insererUsine(AVLusine *a, Usine *u) {
 
     if (cmp == 0) {  // fusion
         a->u->capacite_max += u->capacite_max;
+        a->u->src_total += u->src_total;
+        a->u->real_total += u->real_total;
+        free(u->id_usine);
+        free(u);
         return a;
     }
 
     if (cmp < 0) {
         a->fg = insererUsine(a->fg, u);
-        a->eq--;
+      
     } else {
         a->fd = insererUsine(a->fd, u);
-        a->eq++;
+       
     }
     return equilibrerUsine(a);
 }
@@ -61,6 +65,7 @@ AVLusine* lireFichierMax(const char *nom, AVLusine *arbre) {
         if (sscanf(ligne, "%49[^;];%f", idusine, &volume) == 2) {
 
             Usine *u = malloc(sizeof(Usine));
+            if (!u) exit(EXIT_FAILURE);
             u->id_usine = strdup(idusine);
             u->capacite_max = volume/1000;
             u->src_total = 0;
@@ -93,9 +98,10 @@ AVLusine* lireFichierSRC(const char *nom, AVLusine *arbre) {
         // format : id usine;capa traitement;fuite
         if (sscanf(ligne, "%49[^;];%f", idusine, &capte) == 2) {
             Usine *u = malloc(sizeof(Usine));
+            if (!u) exit(EXIT_FAILURE);
             u->id_usine = strdup(idusine);
             u->capacite_max = 0;
-            u->src_total += capte/1000;
+            u->src_total = capte/1000;
             u->real_total = 0;
 
             arbre = insererUsine(arbre, u);
@@ -122,10 +128,11 @@ AVLusine* lireFichierReal(const char *nom, AVLusine *arbre) {
         // format : id usine;real
         if (sscanf(ligne, "%49[^;];%f;%f", idusine, &capte, &fuite) == 3) {
             Usine *u = malloc(sizeof(Usine));
+            if (!u) exit(EXIT_FAILURE);
             u->id_usine = strdup(idusine);
             u->capacite_max = 0;
             u->src_total = 0;
-            u->real_total += calculerVolumeReel(capte, fuite);
+            u->real_total = calculerVolumeReel(capte, fuite);
 
             arbre = insererUsine(arbre, u);
         }

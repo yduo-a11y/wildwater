@@ -64,8 +64,8 @@ then
 		tail -n +2 "vol_max.dat" | sort -t";" -k2,2nr | tail -n 50 > vol_max_min.dat		
 		bash histogrammes/histo_max_max.sh vol_max_max.dat
 		bash histogrammes/histo_max_min.sh vol_max_min.dat
-		rm vol_max_max.dat
-		rm vol_max_min.dat
+		#rm vol_max_max.dat
+		#rm vol_max_min.dat
 		END_MS=$(date +%s%3N)
     		DURATION=$((END_MS - START_MS))
     		echo "Le programme a mis ${DURATION} ms."
@@ -79,7 +79,7 @@ then
 		./projet 1 > vol_captation.tmp
 		
 		
-		if [ $? -ne 0 ] || [ ! -s vol_max.tmp ]; then
+		if [ $? -ne 0 ] || [ ! -s vol_captation.tmp ]; then
     			echo "Erreur compilation histo"
     			END_MS=$(date +%s%3N)
     			DURATION=$((END_MS - START_MS))
@@ -116,7 +116,7 @@ then
 		make 
 		./projet 3 > vol_real.tmp
 		
-		if [ $? -ne 0 ] || [ ! -s vol_max.tmp ]; then
+		if [ $? -ne 0 ] || [ ! -s vol_real.tmp ]; then
     			echo "Erreur compilation histo"
     			END_MS=$(date +%s%3N)
     			DURATION=$((END_MS - START_MS))
@@ -163,7 +163,7 @@ else
 		fi
 		
 		
-		#rm sources_usine_leaks.dat
+		rm sources_usine_leaks.dat
 		rm jonctions_leak.dat		
 		[ -f leaks.dat ] || echo "identifiants;Leak volume (M.m3.year-1)" > leaks.dat # vérifie si le fichier a déjà été créer précédemment
 		END_MS=$(date +%s%3N)
