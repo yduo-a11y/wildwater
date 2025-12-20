@@ -78,11 +78,11 @@ float calculerVolumeReel(float capte, float fuite) {
     return capte=(capte * (1 - fuite/100))/1000;
 }
 
-AVLusine* lireFichierSRC(const char *nom, AVLusine *arbreUsine) {
+AVLusine* lireFichierSRC(const char *nom, AVLusine *arbre) {
     FILE *f = fopen(nom, "r");
     if (!f) {
         perror("Erreur ouverture fichier src");
-        return arbreUsine;
+        return arbre;
     }
 
     char ligne[100];
@@ -92,22 +92,25 @@ AVLusine* lireFichierSRC(const char *nom, AVLusine *arbreUsine) {
         float capte;
         // format : id usine;capa traitement;fuite
         if (sscanf(ligne, "%49[^;];%f", idusine, &capte) == 2) {
-            AVLusine *u = rechercherUsine(arbreUsine, idusine);
-            if (u) {
-               u->u->src_total += capte/1000;
-            }
+            Usine *u = malloc(sizeof(Usine));
+            u->id_usine = strdup(idusine);
+            u->capacite_max = 0;
+            u->src_total += capte/1000;
+            u->real_total = 0;
+
+            arbre = insererUsine(arbre, u);
         }
     }
 
     fclose(f);
-    return arbreUsine;
+    return arbre;
 }
 
-AVLusine* lireFichierReal(const char *nom, AVLusine *arbreUsine) {
+AVLusine* lireFichierReal(const char *nom, AVLusine *arbre) {
     FILE *f = fopen(nom, "r");
     if (!f) {
         perror("Erreur ouverture fichier real");
-        return arbreUsine;
+        return arbre;
     }
 
     char ligne[100];
@@ -118,16 +121,18 @@ AVLusine* lireFichierReal(const char *nom, AVLusine *arbreUsine) {
         float fuite;
         // format : id usine;real
         if (sscanf(ligne, "%49[^;];%f;%f", idusine, &capte, &fuite) == 3) {
+            Usine *u = malloc(sizeof(Usine));
+            u->id_usine = strdup(idusine);
+            u->capacite_max = 0;
+            u->src_total = 0;
+            u->real_total += calculerVolumeReel(capte, fuite);
 
-            AVLusine *u = rechercherUsine(arbreUsine, idusine);
-            if (u) {
-                u->u->real_total += calculerVolumeReel(capte, fuite);
-            }
+            arbre = insererUsine(arbre, u);
         }
     }
 
     fclose(f);
-    return arbreUsine;
+    return arbre;
 }
 
 
