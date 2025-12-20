@@ -4,8 +4,8 @@
 
 typedef struct usine {
     char *id_usine;
-    int capacite_max;
-    int src_total;     
+    float capacite_max;
+    float src_total;     
     float real_total;  
 } Usine;
 
@@ -112,10 +112,10 @@ AVLusine* rechercherUsine(AVLusine *a, const char *id) {
 
 //lecture du fichier usine et construction de l'AVL
 
-AVLusine* lireFichierUsine(const char *nom, AVLusine *arbre) {
+AVLusine* lireFichierMax(const char *nom, AVLusine *arbre) {
     FILE *f = fopen(nom, "r");
     if (!f) {
-        perror("Erreur ouverture fichier usine");
+        perror("Erreur ouverture fichier max");
         return arbre;
     }
 
@@ -123,13 +123,13 @@ AVLusine* lireFichierUsine(const char *nom, AVLusine *arbre) {
     while (fgets(ligne, sizeof(ligne), f)) {
 
         char idusine[50];
-        int volume;
+        float volume;
 
-        if (sscanf(ligne, "%49[^;];%d", idusine, &volume) == 2) {
+        if (sscanf(ligne, "%49[^;];%f", idusine, &volume) == 2) {
 
             Usine *u = malloc(sizeof(Usine));
             u->id_usine = strdup(idusine);
-            u->capacite_max = volume;
+            u->capacite_max = volume/1000;
             u->src_total = 0;
             u->real_total = 0;
 
@@ -143,14 +143,14 @@ AVLusine* lireFichierUsine(const char *nom, AVLusine *arbre) {
 
 //lecture des fichiers sources et calcul du volume reel
 
-float calculerVolumeReel(int capte,float fuite) {
-    return capte * (1 - fuite/100);
+float calculerVolumeReel(float capte,float fuite) {
+    return capte=(capte * (1 - fuite/100))/1000;
 }
 
-AVLusine* lireFichierSources(const char *nom, AVLusine *arbreUsine) {
+AVLusine* lireFichierSRC(const char *nom, AVLusine *arbreUsine) {
     FILE *f = fopen(nom, "r");
     if (!f) {
-        perror("Erreur ouverture fichier sources");
+        perror("Erreur ouverture fichier src");
         return arbreUsine;
     }
 
@@ -158,14 +158,38 @@ AVLusine* lireFichierSources(const char *nom, AVLusine *arbreUsine) {
     while (fgets(ligne, sizeof(ligne), f)) {
 
         char idusine[50];
-        int capte;
-        float fuite;
+        float capte;
         // format : id usine;capa traitement;fuite
-        if (sscanf(ligne, "%49[^;];%d;%f", idusine, &capte, &fuite) == 3) {
+        if (sscanf(ligne, "%49[^;];%f", idusine, &capte) == 2) {
+            AVLusine *u = rechercherUsine(arbreUsine, idusine);
+            if (u) {
+               u->u->src_total += capte/1000;
+            }
+        }
+    }
+
+    fclose(f);
+    return arbreUsine;
+}
+
+AVLusine* lireFichierReal(const char *nom, AVLusine *arbreUsine) {
+    FILE *f = fopen(nom, "r");
+    if (!f) {
+        perror("Erreur ouverture fichier real");
+        return arbreUsine;
+    }
+
+    char ligne[100];
+    while (fgets(ligne, sizeof(ligne), f)) {
+
+        char idusine[50];
+        float capte;
+        float fuite;
+        // format : id usine;real
+        if (sscanf(ligne, "%49[^;];%f;%f", idusine, &capte, &fuite) == 3) {
 
             AVLusine *u = rechercherUsine(arbreUsine, idusine);
             if (u) {
-                u->u->src_total += capte;
                 u->u->real_total += calculerVolumeReel(capte, fuite);
             }
         }
@@ -182,7 +206,7 @@ void afficherSRC(AVLusine *a) {
         return ;
     }
     afficherSRC(a->fg);
-    printf("%s;%d\n", a->u->id_usine, a->u->src_total);
+    printf("%s;%.4f\n", a->u->id_usine, a->u->src_total);
     afficherSRC(a->fd);
 }
 
@@ -191,7 +215,7 @@ void afficherMAX(AVLusine *a) {
         return ;
     }
     afficherMAX(a->fg);
-    printf("%s;%d\n", a->u->id_usine, a->u->capacite_max);
+    printf("%s;%.4f\n", a->u->id_usine, a->u->capacite_max);
     afficherMAX(a->fd);
 }
 
@@ -200,7 +224,7 @@ void afficherREAL(AVLusine *a) {
         return;
     }
     afficherREAL(a->fg);
-    printf("%s;%.2f\n", a->u->id_usine, a->u->real_total);
+    printf("%s;%.4f\n", a->u->id_usine, a->u->real_total);
     afficherREAL(a->fd);
 }
 
@@ -213,8 +237,9 @@ int main(int arc, char *argv[]) {
     int choix = atoi(argv[1]);
     AVLusine *Usinetraitementmax = NULL;
 
-    Usinetraitementmax = lireFichierUsine("usine.txt", Usinetraitementmax);
-    Usinetraitementmax = lireFichierSources("source.txt", Usinetraitementmax);
+    Usinetraitementmax = lireFichierMax("vol_max.txt", Usinetraitementmax);
+    Usinetraitementmax = lireFichierSRC("vol_captation.txt", Usinetraitementmax);
+    Usinetraitementmax = lireFichierReal("vol_real.txt", Usinetraitementmax);
 
     switch (choix) {
         case 1:

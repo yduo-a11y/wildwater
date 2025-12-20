@@ -10,8 +10,9 @@ int main(int arc, char *argv[]) {
     int choix = atoi(argv[1]);
     AVLusine *racine = NULL;
 
-    racine = lireFichierUsine("usine.txt", racine);
-    racine = lireFichierSources("source.txt", racine);
+    racine = lireFichierMax("vol_max.txt", racine);
+    racine = lireFichierSRC("vol_captation.txt", racine);
+    racine = lireFichierReal("vol_real.txt", racine);
 
     switch (choix) {
         case 1:

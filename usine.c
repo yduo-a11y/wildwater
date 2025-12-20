@@ -45,17 +45,19 @@ AVLusine* rechercherUsine(AVLusine *a, const char *id) {
     return rechercherUsine(a->fd, id);
 }
 }
-AVLusine* lireFichierUsine(const char *nom, AVLusine *arbre) {
+AVLusine* lireFichierMax(const char *nom, AVLusine *arbre) {
     FILE *f = fopen(nom, "r");
     if (!f) {
-        perror("Erreur ouverture fichier usine");
+        perror("Erreur ouverture fichier max");
         return arbre;
     }
 
-    char ligne[100], idusine[50];
-    float volume;
-
+    char ligne[100];
     while (fgets(ligne, sizeof(ligne), f)) {
+
+        char idusine[50];
+        float volume;
+
         if (sscanf(ligne, "%49[^;];%f", idusine, &volume) == 2) {
 
             Usine *u = malloc(sizeof(Usine));
@@ -67,6 +69,7 @@ AVLusine* lireFichierUsine(const char *nom, AVLusine *arbre) {
             arbre = insererUsine(arbre, u);
         }
     }
+
     fclose(f);
     return arbre;
 }
@@ -75,29 +78,58 @@ float calculerVolumeReel(float capte, float fuite) {
     return capte=(capte * (1 - fuite/100))/1000;
 }
 
-AVLusine* lireFichierSources(const char *nom, AVLusine *arbreUsine) {
+AVLusine* lireFichierSRC(const char *nom, AVLusine *arbreUsine) {
     FILE *f = fopen(nom, "r");
     if (!f) {
-        perror("Erreur ouverture fichier sources");
+        perror("Erreur ouverture fichier src");
         return arbreUsine;
     }
 
-    char ligne[100], idusine[50];
-    float capte;
-    float fuite;
-
+    char ligne[100];
     while (fgets(ligne, sizeof(ligne), f)) {
-        if (sscanf(ligne, "%49[^;];%f;%f", idusine, &capte, &fuite) == 3) {
+
+        char idusine[50];
+        float capte;
+        // format : id usine;capa traitement;fuite
+        if (sscanf(ligne, "%49[^;];%f", idusine, &capte) == 2) {
             AVLusine *u = rechercherUsine(arbreUsine, idusine);
             if (u) {
-                u->u->src_total += capte/1000;
+               u->u->src_total += capte/1000;
+            }
+        }
+    }
+
+    fclose(f);
+    return arbreUsine;
+}
+
+AVLusine* lireFichierReal(const char *nom, AVLusine *arbreUsine) {
+    FILE *f = fopen(nom, "r");
+    if (!f) {
+        perror("Erreur ouverture fichier real");
+        return arbreUsine;
+    }
+
+    char ligne[100];
+    while (fgets(ligne, sizeof(ligne), f)) {
+
+        char idusine[50];
+        float capte;
+        float fuite;
+        // format : id usine;real
+        if (sscanf(ligne, "%49[^;];%f;%f", idusine, &capte, &fuite) == 3) {
+
+            AVLusine *u = rechercherUsine(arbreUsine, idusine);
+            if (u) {
                 u->u->real_total += calculerVolumeReel(capte, fuite);
             }
         }
     }
+
     fclose(f);
     return arbreUsine;
 }
+
 
 void afficherSRC(AVLusine *a) {
     if (a== NULL){
