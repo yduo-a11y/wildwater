@@ -22,13 +22,14 @@ set title "Histogramme des 50 plus petits volumes max"
 set xlabel "Identifiants"
 set ylabel "Volume (en millions de m³)"
 
+set datafile separator ";"
 set boxwidth 0.5
 set style fill solid 1.0
 
 set xtics rotate by 90
 
-plot "${DATAFILE}" using 3:xtic(strcol(1) . " " . strcol(2)) with boxes title "Volumes"
 
+plot "${DATAFILE}" using 2:xtic(strcol(1)) with boxes title "Volumes"
 
 
 
