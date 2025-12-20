@@ -16,13 +16,6 @@ if [ ! -f "$1" ]; then #vérifie que le fichier existe
     echo "Le programme a mis ${DURATION} ms."
     exit 5
 fi
-if ! awk -F';' 'NF != 5 { exit 1 }' "$FILE"; then #vérifie que le fichier a le bon format
-    echo "Erreur : le format du fichier n'est pas correct "
-    END_MS=$(date +%s%3N)
-    DURATION=$((END_MS - START_MS))
-    echo "Le programme a mis ${DURATION} ms."
-    exit 4
-fi
 if [ "$2" != "leaks" ] && [ "$2" != "histo" ] # vérifie que le deuxième argument est valide
 then
     echo "Erreur : le deuxième argument doit être 'leaks' ou 'histo'."
@@ -45,14 +38,28 @@ then
 	# cas histo max
 	if [ $3 = "max" ]
 	then
-		awk -F';' '$1=="-" && $2!="-" && $3=="-" && $4!="-" && $5=="-" {print $2, $4}' $1 > vol_max.dat
-		/
+		awk -F';' -v OFS=';' '$1=="-" && $2!="-" && $3=="-" && $4!="-" && $5=="-" {print $2, $4}' $1 > vol_max.dat
+		make clean
+		make 
+		./projet 2 > vol_max.tmp
 		
-		/
+		
+		if [ $? -ne 0 ] || [ ! -s vol_max.tmp ]; then
+    			echo "Erreur compilation histo"
+    			END_MS=$(date +%s%3N)
+    			DURATION=$((END_MS - START_MS))
+    			echo "Le programme a mis ${DURATION} ms."
+    			exit 1
+		fi
+		cp vol_max.tmp copie_sortie_max.dat
+		mv vol_max.tmp vol_max.dat
+		
+		
+		
 		head -n 1 "vol_max.dat" > vol_max.tmp
 		tail -n +2 "vol_max.dat" | sort -t";" -k1,1r >> vol_max.tmp
 		mv vol_max.tmp vol_max.dat
-		rm vol_max.tmp
+		
 		tail -n +2 "vol_max.dat" | sort -t";" -k2,2nr | head -n 10 > vol_max_max.dat
 		tail -n +2 "vol_max.dat" | sort -t";" -k2,2nr | tail -n 50 > vol_max_min.dat		
 		bash histogrammes/histo_max_max.sh vol_max_max.dat
@@ -65,16 +72,31 @@ then
 	#cas histo src
 	elif [ $3 = "src" ]
 	then
-		awk -F';' '$1=="-" && $2!="-" && $3!="-" && $4!="-" && $5!="-" {print $3, $4}' $1 > vol_captation.dat 
+		awk -F';' -v OFS=';' '$1=="-" && $2!="-" && $3!="-" && $4!="-" && $5!="-" {print $3, $4}' $1 > vol_captation.dat
 		
-		/tail -n +2 
+		make clean
+		make 
+		./projet 1 > vol_captation.tmp
 		
 		
-		/
+		if [ $? -ne 0 ] || [ ! -s vol_max.tmp ]; then
+    			echo "Erreur compilation histo"
+    			END_MS=$(date +%s%3N)
+    			DURATION=$((END_MS - START_MS))
+    			echo "Le programme a mis ${DURATION} ms."
+    			exit 1
+		fi
+		
+		mv vol_captation.tmp vol_captation.dat
+		
+		
+		
+		
+		
 		head -n 1 "vol_captation.dat" > vol_captation.tmp
 		tail -n +2 "vol_captation.dat" | sort -t";" -k1,1r  >> vol_captation.tmp
 		mv vol_captation.tmp vol_captation.dat
- 		rm vol_captation.tmp
+ 		
 		tail -n +2 "vol_captation.dat" | sort -t";" -k2,2nr | head -n 10 > vol_src_max.dat
 		tail -n +2 "vol_captation.dat" | sort -t";" -k2,2nr | tail -n 50 > vol_src_min.dat
 		bash histogrammes/histo_src_max.sh vol_src_max.dat
@@ -87,14 +109,29 @@ then
 	#cas histo real
 	elif [ $3 = "real" ]
 	then
-		awk -F';' '$1=="-" && $2!="-" && $3!="-" && $4!="-" && $5!="-" {print $3, $4, $5}' $1 > vol_real.dat
-		/
+		awk -F';' -v OFS=';' '$1=="-" && $2!="-" && $3!="-" && $4!="-" && $5!="-" {print $3, $4, $5}' $1 > vol_real.dat
 		
-		/
+		
+		make clean
+		make 
+		./projet 3 > vol_real.tmp
+		
+		if [ $? -ne 0 ] || [ ! -s vol_max.tmp ]; then
+    			echo "Erreur compilation histo"
+    			END_MS=$(date +%s%3N)
+    			DURATION=$((END_MS - START_MS))
+    			echo "Le programme a mis ${DURATION} ms."
+    			exit 1
+		fi
+		
+		mv vol_real.tmp vol_real.dat
+		
+		
+		
 		head -n 1 "vol_real.dat" > vol_real.tmp
 		tail -n +2 "vol_real.dat" | sort -t";" -k1,1r  >> vol_real.tmp
 		mv vol_real.tmp vol_real.dat
- 		rm vol_real.tmp
+ 		
  		tail -n +2 "vol_real.dat" | sort -t";" -k2,2nr | head -n 10 > vol_real_max.dat
 		tail -n +2 "vol_real.dat" | sort -t";" -k2,2nr | tail -n 50 > vol_real_min.dat
 		bash histogrammes/histo_real_max.sh vol_real_max.dat
@@ -110,12 +147,32 @@ else
 	awk -F';' '$1=="-" && $2!="-" && $3=="-" && $4!="-" && $5=="-" {print $2}' $1 > verif_existence_usine.dat
 	if awk -F'\t' -v id="$3" '$1==id {found=1} END {exit !found}' verif_existence_usine.dat; then #vérification de l'existence de l'identifiant de l'usine
 		rm verif_existence_usine.dat
-		awk -F';' -v id="$3" '$1=="-" && $2!="-" && $3==id && $4!="-" && $5!="-" { print $4, $5 }' "$1" > sources_usine_leaks.dat # création du fichier contenant les sources de l'usine souhaiter
-		awk -F';' -v id="$3" '$1=="-" && $2==id && $3!="-" && $4=="-" && $5!="-" { print $3, $5 }' "$1" > stockages_leaks.dat # création du fichier contenant les stockages de l'usine souhaiter
-		awk -F';' -v id="$3" '$1==id && $2!="-" && $3!="-" && $4=="-" && $5!="-" { print $2, $3, $5 }' "$1" > jonctions_leak.dat # création du fichier contenant les jonctions de l'usine souhaiter
+		awk -F';' -v OFS=';' -v id="$3" '$1=="-" && $2!="-" && $3==id && $4!="-" && $5!="-" { print $4, $5 }' "$1" > sources_usine_leaks.dat # création du fichier contenant les sources de l'usine souhaiter
+		awk -F';' -v OFS=';' -v id="$3" '$1=="-" && $2==id && $3!="-" && $4=="-" && $5!="-" { print $2, $3, $5 }' "$1" > jonctions_leak.dat # création du fichier contenant les stockages de l'usine souhaiter
+		awk -F';' -v OFS=';' -v id="$3" '$1==id && $2!="-" && $3!="-" && $4=="-" && $5!="-" { print $2, $3, $5 }' "$1" >> jonctions_leak.dat # ajout des lignes contenant les jonctions de l'usine souhaiter				
+		[ -f leaks.dat ] || echo "identifiants;Leak volume (M.m3.year-1)" > leaks.dat
+		make -C leaks fclean	
+		make -C leaks
+		./leaks/leak "$3" >> leaks.dat
+								
+		if [ $? -ne 0 ]; then
+    			echo "Erreur compilation leak"
+    			exit 1
+		else
+			echo "traitement réussi regarder dans leaks.dat"
+		fi
 		
+		
+		#rm sources_usine_leaks.dat
+		rm jonctions_leak.dat		
+		[ -f leaks.dat ] || echo "identifiants;Leak volume (M.m3.year-1)" > leaks.dat # vérifie si le fichier a déjà été créer précédemment
+		END_MS=$(date +%s%3N)
+    		DURATION=$((END_MS - START_MS))
+    		echo "Le programme a mis ${DURATION} ms."
+
 	else
 		rm verif_existence_usine.dat
+		[ -f leaks.dat ] || echo "identifiants;Leak volume (M.m3.year-1)" > leaks.dat
 		echo "$3;-1" >> leaks.dat
 		END_MS=$(date +%s%3N)
     		DURATION=$((END_MS - START_MS))

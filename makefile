@@ -13,15 +13,7 @@ projet: main.o avl.o usine.o
 	gcc main.o avl.o usine.o -o projet
 	
 
-1 : projet
-	./projet 1 
 
-2 : projet
-	./projet 2
-
-3 : projet
-	./projet 3  
-	
 clean:
 	rm -f *.o 
 	rm -f projet

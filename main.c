@@ -9,23 +9,23 @@ int main(int arc, char *argv[]) {
     }
     int choix = atoi(argv[1]);
     AVLusine *racine = NULL;
-
-    racine = lireFichierMax("vol_max.txt", racine);
-    racine = lireFichierSRC("vol_captation.txt", racine);
-    racine = lireFichierReal("vol_real.txt", racine);
-
+    
     switch (choix) {
         case 1:
+            racine = lireFichierSRC("vol_captation.dat", racine);
             printf("identifiant; source volume(M.m3/year):(SRC)\n");
             afficherSRC(racine);
             break;
     
         case 2:
+            
+            racine = lireFichierMax("vol_max.dat", racine);
             printf("identifiant; max volume(M.m3/year):(MAX)\n");
             afficherMAX(racine);
             break;
     
         case 3:
+            racine = lireFichierReal("vol_real.dat", racine);
             printf("identifiant; real volume(M.m3/year):(REAL)\n");
             afficherREAL(racine);
             break;

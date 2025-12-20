@@ -26,8 +26,9 @@ AVLusine* doubleRotationGaucheUsine(AVLusine *a);
 AVLusine* equilibrerUsine(AVLusine *a);
 AVLusine* insererUsine(AVLusine *a, Usine *u);
 AVLusine* rechercherUsine(AVLusine *a, const char *id);
-AVLusine* lireFichierUsine(const char *nom, AVLusine *arbre);
-AVLusine* lireFichierSources(const char *nom, AVLusine *arbreUsine);
+AVLusine* lireFichierSRC(const char *nom, AVLusine *arbreUsine);
+AVLusine* lireFichierReal(const char *nom, AVLusine *arbreUsine);
+AVLusine* lireFichierMax(const char *nom, AVLusine *arbre);
 
 float calculerVolumeReel(float capte, float fuite);
 
