@@ -57,7 +57,7 @@ AVLusine* doubleRotationGaucheUsine(AVLusine *a) {
 }
 
 AVLusine* equilibrerUsine(AVLusine *a) {
-    if(a->eq == 2){
+    if(a->eq == 2){ // Déséquilibre à droite
         if(a->fd->eq >= 0){
             a= rotationGaucheUsine(a);
         } 
@@ -65,7 +65,7 @@ AVLusine* equilibrerUsine(AVLusine *a) {
             a= doubleRotationGaucheUsine(a);
         }
     }
-    else if (a->eq == -2) {
+    else if (a->eq == -2) {// Déséquilibre à gauche
         if (a->fg->eq <= 0) {
             a = rotationDroiteUsine(a);
         } 
