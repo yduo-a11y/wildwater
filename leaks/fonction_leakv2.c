@@ -4,7 +4,7 @@ int calcul_source(FILE *f, float *volume_reel) {
     int volume;
     float coef;
      while (fscanf(f, "%d;%f", &volume, &coef) == 2) {
-        *volume_reel+=volume*(1.0f - coef);
+        *volume_reel+=volume*(1.0f - coef/100);
     }
      if (!feof(f)) {
         return 1;  // erreur de format ou lecture
@@ -166,10 +166,10 @@ void insertion_chainon(Reseaux* chainon_amont,Reseaux* nvjonction){
         return; 
     }
   Reseaux* tmp=chainon_amont;
-  if(tmp->aval==NULL){
-    tmp->aval=nvjonction;
-    tmp->nbnoeux+=1;
-    nvjonction->amont=tmp;
+  if(chainon_amont->aval==NULL){
+    chainon_amont->aval=nvjonction;
+    chainon_amont->nbnoeux+=1;
+    nvjonction->amont=chainon_amont;
   }
   else{
     tmp=tmp->aval;
@@ -181,6 +181,11 @@ void insertion_chainon(Reseaux* chainon_amont,Reseaux* nvjonction){
     nvjonction->amont=chainon_amont;
   }
 }
+
+
+
+
+
 
 void free_Avl_et_chainon(Avl* a){
     if (a == NULL) return;
@@ -195,26 +200,11 @@ float calcul_leak_usine(Reseaux* a){//calcul l'ensemble des fuites après l'usin
   if(a==NULL){
     return 0;
   } 
-  a->volume_reel=a->amont->volume_reel/a->amont->nbnoeux*(1-a->pfuite); //calcul du volume réel qui passe par la jonction
-  return a->amont->volume_reel / a->amont->nbnoeux*a->pfuite+calcul_leak_usine(a->aval)+calcul_leak_usine(a->suivant); //parcours de la liste chaînée pour connaître la valeur total de leak
+  a->volume_reel=a->amont->volume_reel/a->amont->nbnoeux*(1-(a->pfuite)/100); //calcul du volume réel qui passe par la jonction
+  return a->amont->volume_reel / a->amont->nbnoeux*(a->pfuite/100)+calcul_leak_usine(a->aval)+calcul_leak_usine(a->suivant); //parcours de la liste chaînée pour connaître la valeur total de leak
 }
 
 
 
-
-
-
-void parcoursInfixe(Avl* a) {
-    if (a != NULL) {
-        // Parcours du sous-arbre gauche
-        parcoursInfixe(a->fg);
-
-        // Traitement du nœud (affichage)
-        fprintf(stderr,"ID: %s | Hauteur: %d\n", a->id, a->h);
-
-        // Parcours du sous-arbre droit
-        parcoursInfixe(a->fd);
-    }
-}
 
 

@@ -38,7 +38,7 @@ then
 	# cas histo max
 	if [ $3 = "max" ]
 	then
-		awk -F';' -v OFS=';' '$1=="-" && $2!="-" && $3=="-" && $4!="-" && $5=="-" {print $2, $4}' $1 > vol_max.dat
+		awk -F';' -v OFS=';' '$1=="-" && $2!="-" && $3=="-" && $4!="-" && $5=="-" {print $2, $4}' $1 > vol_max.dat # selection des lignes contenants des usines en ne gardant que leur idantifiant et leur capacité max
 		make clean
 		make 
 		./projet 2 > vol_max.tmp
@@ -51,28 +51,38 @@ then
     			echo "Le programme a mis ${DURATION} ms."
     			exit 1
 		fi
-		cp vol_max.tmp copie_sortie_max.dat
+		mv vol_max.tmp vol_max.dat
+			
+		head -n 1 "vol_max.dat" > vol_max.tmp 
+		tail -n +2 "vol_max.dat" | sort -t";" -k1,1r >> vol_max.tmp # trie du fichier par ordre alphabétique inverse
 		mv vol_max.tmp vol_max.dat
 		
-		
-		
-		head -n 1 "vol_max.dat" > vol_max.tmp
-		tail -n +2 "vol_max.dat" | sort -t";" -k1,1r >> vol_max.tmp
-		mv vol_max.tmp vol_max.dat
-		
-		tail -n +2 "vol_max.dat" | sort -t";" -k2,2nr | head -n 10 > vol_max_max.dat
-		tail -n +2 "vol_max.dat" | sort -t";" -k2,2nr | tail -n 50 > vol_max_min.dat		
+		tail -n +2 "vol_max.dat" | sort -t";" -k2,2nr | head -n 10 > vol_max_max.dat # selection des 10 plus grandes données
+		awk -F';' 'NR>1 { print $2 ";" $0 }' vol_max.dat | sort -g | head -n 50 | cut -d';' -f2- > vol_max_min.dat # selection des 50 plus petites données	
 		bash histogrammes/histo_max_max.sh vol_max_max.dat
+		if [ $? -eq 0 ]; then
+   			echo "La création de l'histogramme de vol_max_max.dat c'est bien passer"
+   			xdg-open vol_max_max.png
+		else
+			echo "Erreur lors de la création de vol_max_max.dat"
+		fi
 		bash histogrammes/histo_max_min.sh vol_max_min.dat
-		#rm vol_max_max.dat
-		#rm vol_max_min.dat
+		if [ $? -eq 0 ]; then
+   			echo "La création de l'histogramme de vol_max_min.dat c'est bien passer"
+   			xdg-open vol_max_min.png
+		else
+			echo "Erreur lors de la création de l'histogramme de vol_max_min.dat"
+		fi
+		rm vol_max_max.dat
+		rm vol_max_min.dat
+		
 		END_MS=$(date +%s%3N)
     		DURATION=$((END_MS - START_MS))
     		echo "Le programme a mis ${DURATION} ms."
 	#cas histo src
 	elif [ $3 = "src" ]
 	then
-		awk -F';' -v OFS=';' '$1=="-" && $2!="-" && $3!="-" && $4!="-" && $5!="-" {print $3, $4}' $1 > vol_captation.dat
+		awk -F';' -v OFS=';' '$1=="-" && $2!="-" && $3!="-" && $4!="-" && $5!="-" {print $3, $4}' $1 > vol_captation.dat # selection des lignes contenants des sources en ne gardant que le nom des usines et leur quantité capté
 		
 		make clean
 		make 
@@ -87,29 +97,39 @@ then
     			exit 1
 		fi
 		
-		mv vol_captation.tmp vol_captation.dat
-		
-		
-		
-		
-		
+		mv vol_captation.tmp vol_captation.dat	
+					
 		head -n 1 "vol_captation.dat" > vol_captation.tmp
 		tail -n +2 "vol_captation.dat" | sort -t";" -k1,1r  >> vol_captation.tmp
 		mv vol_captation.tmp vol_captation.dat
  		
-		tail -n +2 "vol_captation.dat" | sort -t";" -k2,2nr | head -n 10 > vol_src_max.dat
-		tail -n +2 "vol_captation.dat" | sort -t";" -k2,2nr | tail -n 50 > vol_src_min.dat
+		tail -n +2 "vol_captation.dat" | sort -t";" -k2,2nr | head -n 10 > vol_src_max.dat 
+		awk -F';' 'NR>1 { print $2 ";" $0 }' vol_captation.dat | sort -g | head -n 50 | cut -d';' -f2- > vol_src_min.dat
+		
 		bash histogrammes/histo_src_max.sh vol_src_max.dat
+		if [ $? -eq 0 ]; then
+   			echo "La création de l'histogramme de vol_src_max.dat c'est bien passer"
+   			xdg-open vol_src_max.png
+		else
+			echo "Erreur lors de la création de l'histogramme devol_src_max.dat"
+		fi
 		bash histogrammes/histo_src_min.sh vol_src_min.dat
+		if [ $? -eq 0 ]; then
+   			echo "La création de l'histogramme de vol_src_min.dat c'est bien passer"
+   			xdg-open vol_src_min.png
+		else
+			echo "Erreur lors de la création de l'histogramme de vol_src_min.dat"
+		fi
 		rm vol_src_max.dat
 		rm vol_src_min.dat
+
 		END_MS=$(date +%s%3N)
     		DURATION=$((END_MS - START_MS))
     		echo "Le programme a mis ${DURATION} ms."
 	#cas histo real
 	elif [ $3 = "real" ]
 	then
-		awk -F';' -v OFS=';' '$1=="-" && $2!="-" && $3!="-" && $4!="-" && $5!="-" {print $3, $4, $5}' $1 > vol_real.dat
+		awk -F';' -v OFS=';' '$1=="-" && $2!="-" && $3!="-" && $4!="-" && $5!="-" {print $3, $4, $5}' $1 > vol_real.dat # selection des lignes contenants des sources en ne gardant que le nom des usines, leur quantité capté et le % de fuite
 		
 		
 		make clean
@@ -133,9 +153,21 @@ then
 		mv vol_real.tmp vol_real.dat
  		
  		tail -n +2 "vol_real.dat" | sort -t";" -k2,2nr | head -n 10 > vol_real_max.dat
-		tail -n +2 "vol_real.dat" | sort -t";" -k2,2nr | tail -n 50 > vol_real_min.dat
+		awk -F';' 'NR>1 { print $2 ";" $0 }' vol_real.dat | sort -g | head -n 50 | cut -d';' -f2- > vol_real_min.dat
 		bash histogrammes/histo_real_max.sh vol_real_max.dat
+		if [ $? -eq 0 ]; then
+   			echo "La création de l'histogramme de vol_real_max.dat c'est bien passer"
+   			xdg-open vol_real_max.png
+		else
+			echo "Erreur lors de la création de l'histogramme de vol_real_max.dat"
+		fi
 		bash histogrammes/histo_real_min.sh vol_real_min.dat
+		if [ $? -eq 0 ]; then
+   			echo "La création de l'histogramme de vol_real_min.dat c'est bien passer"
+   			xdg-open vol_real_min.png
+		else
+			echo "Erreur lors de la création de l'histogramme de vol_real_min.dat"
+		fi
 		rm vol_real_max.dat
 		rm vol_real_min.dat		
 		END_MS=$(date +%s%3N)
@@ -159,7 +191,7 @@ else
     			echo "Erreur compilation leak"
     			exit 1
 		else
-			echo "traitement réussi regarder dans leaks.dat"
+			echo "Traitement réussi regarder dans leaks.dat"
 		fi
 		
 		
@@ -174,6 +206,7 @@ else
 		rm verif_existence_usine.dat
 		[ -f leaks.dat ] || echo "identifiants;Leak volume (M.m3.year-1)" > leaks.dat
 		echo "$3;-1" >> leaks.dat
+		echo "L'identifiant de l'usine passé en parametre est incorrecte"
 		END_MS=$(date +%s%3N)
     		DURATION=$((END_MS - START_MS))
     		echo "Le programme a mis ${DURATION} ms."

@@ -25,13 +25,11 @@ set datafile separator ";"
 set boxwidth 0.5
 set style fill solid 1.0
 
-set xtics rotate by 90
+unset xtics
+set grid ytics
 
-plot "${DATAFILE}" using 2:xtic(strcol(1)) with boxes title "Volumes"
-
-
-
-
+plot "${DATAFILE}" using 2 with boxes lc rgb "#7FFFD4" notitle,"" using 0:(0):(strcol(1)) with labels rotate by 90 offset 0,7 notitle
+     
 EOF
 
 

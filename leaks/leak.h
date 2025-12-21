@@ -41,7 +41,7 @@ float calcul_leak_usine(Reseaux* a);
 
 
 
-void parcoursInfixe(Avl* a);
+
 
 
 
