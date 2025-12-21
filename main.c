@@ -33,7 +33,7 @@ int main(int arc, char *argv[]) {
             break;
     
         default: // si saisie incorrecte
-            fprintf(stderr, "Choix invalide. Utilisez 1, 2 ou 3.\n");
+            fprintf(stderr, "Choix invalide. Utilisez 1, 2 ou 3.\n");//affiche un message d'erreur à la suite 
             return EXIT_FAILURE;
     }
     libererAVL(racine); // on libere la memoire de l'arbre
