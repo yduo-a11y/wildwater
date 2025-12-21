@@ -12,10 +12,10 @@ AVLusine* insererUsine(AVLusine *a, Usine *u) {
         n->eq = 0;
         return n;
     }
-
+    // Comparaison des identifiants
     int cmp = strcmp(u->id_usine, a->u->id_usine);
 
-    if (cmp == 0) {  // fusion
+    if (cmp == 0) {  // si meme id : fusion
         a->u->capacite_max += u->capacite_max;
         a->u->src_total += u->src_total;
         a->u->real_total += u->real_total;
@@ -38,14 +38,15 @@ AVLusine* rechercherUsine(AVLusine *a, const char *id) {
     if (a== NULL){
         return NULL;
     }
+    //comparaison
     int cmp = strcmp(id, a->u->id_usine);
-    if (cmp == 0){
+    if (cmp == 0){ // id trouvé
         return a;
     }
-    else if (cmp < 0){
+    else if (cmp < 0){ // chercher a gauche
         return rechercherUsine(a->fg, id);
     }
-    else{
+    else{ // chercher a droite
     return rechercherUsine(a->fd, id);
 }
 }
@@ -57,17 +58,19 @@ AVLusine* lireFichierMax(const char *nom, AVLusine *arbre) {
     }
 
     char ligne[100];
+    //on fait tant que le fichier n'est pas fini
     while (fgets(ligne, sizeof(ligne), f)) {
 
         char idusine[50];
         float volume;
 
+        // lecture format : id;volume
         if (sscanf(ligne, "%49[^;];%f", idusine, &volume) == 2) {
 
             Usine *u = malloc(sizeof(Usine));
             if (!u) exit(EXIT_FAILURE);
             u->id_usine = strdup(idusine);
-            u->capacite_max = volume/1000;
+            u->capacite_max = volume/1000; // conversion en millions m3
             u->src_total = 0;
             u->real_total = 0;
 
@@ -80,6 +83,7 @@ AVLusine* lireFichierMax(const char *nom, AVLusine *arbre) {
 }
 
 float calculerVolumeReel(float capte, float fuite) {
+    // calcule le volume réel après pertes
     return capte=(capte * (1 - fuite/100))/1000;
 }
 
@@ -91,11 +95,12 @@ AVLusine* lireFichierSRC(const char *nom, AVLusine *arbre) {
     }
 
     char ligne[100];
+     //on fait tant que le fichier n'est pas fini
     while (fgets(ligne, sizeof(ligne), f)) {
 
         char idusine[50];
         float capte;
-        // format : id usine;capa traitement;fuite
+        // format : id usine;capa traitement
         if (sscanf(ligne, "%49[^;];%f", idusine, &capte) == 2) {
             Usine *u = malloc(sizeof(Usine));
             if (!u) exit(EXIT_FAILURE);
@@ -120,12 +125,13 @@ AVLusine* lireFichierReal(const char *nom, AVLusine *arbre) {
     }
 
     char ligne[100];
+     //on fait tant que le fichier n'est pas fini
     while (fgets(ligne, sizeof(ligne), f)) {
 
         char idusine[50];
         float capte;
         float fuite;
-        // format : id usine;real
+          // format : id usine;capte;fuite
         if (sscanf(ligne, "%49[^;];%f;%f", idusine, &capte, &fuite) == 3) {
             Usine *u = malloc(sizeof(Usine));
             if (!u) exit(EXIT_FAILURE);
