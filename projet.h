@@ -19,6 +19,10 @@ typedef struct AVLusine {
     int eq;
 } AVLusine;
 
+int min(int a, int b);
+int max(int a, int b);
+int min3(int a, int b, int c);
+int max3(int a, int b, int c);
 AVLusine* rotationDroiteUsine(AVLusine *a);
 AVLusine* rotationGaucheUsine(AVLusine *a);
 AVLusine* doubleRotationDroiteUsine(AVLusine *a);
